@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06121d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Zubiya">
+<title>Zubiya</title>
+<style>
+:root{--bg:#eef4f9;--panel:#fff;--ink:#0b2438;--mute:#5b7387;--line:#c7d8e6;--accent:#0a8fd1;--hot:#d9822b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#06121d;--panel:#0b1e2d;--ink:#d6efff;--mute:#7fa1b8;--line:#173549;--accent:#3cc8ff;--hot:#ffb04a}}
+:root[data-theme="dark"]{--bg:#06121d;--panel:#0b1e2d;--ink:#d6efff;--mute:#7fa1b8;--line:#173549;--accent:#3cc8ff;--hot:#ffb04a}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans Devanagari","Mukta","Segoe UI",system-ui,sans-serif;min-height:100vh}
+main{max-width:1000px;margin:0 auto;padding:16px;display:grid;gap:16px;grid-template-columns:1fr}
+@media(min-width:800px){main{grid-template-columns:1.3fr 1fr}.core{grid-column:1/-1}}
+.core{display:flex;align-items:center;gap:22px;flex-wrap:wrap;justify-content:center}
+.orb{width:136px;height:136px;border-radius:50%;border:2px solid var(--accent);position:relative;display:grid;place-items:center;cursor:pointer;background:none;color:var(--accent);flex:none;padding:0}
+.orb::before,.orb::after{content:"";position:absolute;border-radius:50%;border:1px dashed var(--accent);inset:-12px;animation:spin 18s linear infinite}
+.orb::after{inset:12px;border-style:solid;opacity:.5;animation-duration:9s;animation-direction:reverse}
+.orb span{font-size:14px;font-weight:700;z-index:1;text-align:center;padding:0 14px;line-height:1.3}
+.orb.on{color:var(--hot);border-color:var(--hot);box-shadow:0 0 28px var(--hot)}
+.orb.on::before,.orb.on::after{border-color:var(--hot)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.orb::before,.orb::after{animation:none}}
+.clock b{display:block;font-size:44px;line-height:1.1;font-weight:600;font-variant-numeric:tabular-nums}
+.clock small{color:var(--mute)}
+.clock em{display:block;font-style:normal;color:var(--accent);font-weight:600;margin-top:4px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0}
+h2{margin:0 0 8px;font-size:17px;font-weight:600;color:var(--accent)}
+#log{height:300px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.m{max-width:90%;padding:8px 12px;border-radius:10px;border:1px solid var(--line);overflow-wrap:anywhere}
+.m.u{align-self:flex-end;border-color:var(--accent)}
+.m a{color:var(--accent);font-weight:600}
+.row{display:flex;gap:8px}
+input{flex:1;min-width:0;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit}
+button.b{background:var(--accent);color:var(--bg);border:0;border-radius:8px;padding:10px 14px;font:inherit;font-weight:700;cursor:pointer}
+:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+li{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:4px 0}
+li button{background:none;border:0;color:var(--mute);cursor:pointer;font-size:18px}
+.empty{color:var(--mute)}
+.side{display:grid;gap:16px;align-content:start}
+details{color:var(--mute);font-size:14px}summary{cursor:pointer;color:var(--accent);font-weight:600}
+details p{margin:6px 0}
+
+.brand{display:flex;align-items:center;gap:10px;justify-content:center;width:100%}.brand img{width:44px;height:44px;border-radius:10px}.brand b{font-size:22px}
+#inst{margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+<section class="core">
+  <div class="brand"><img id="logo" alt="Z logo" width="44" height="44"><b>Zubiya</b></div>
+  <button class="orb" id="orb" aria-label="Turn on always listening"><span id="orbt">Start listening</span></button>
+  <div class="clock"><b id="clk">--:--</b><small id="dt"></small><em id="st">Say “Jarvis” to wake her</em><button class="b" id="inst" hidden>Add to home screen</button></div>
+</section>
+<section>
+  <h2>Talk to Zubiya</h2>
+  <div id="log" aria-live="polite"></div>
+  <div class="row"><input id="in" placeholder="Type a command, e.g. timer 5 minutes" aria-label="Command"><button class="b" id="go">Send</button></div>
+  <details><summary>See all commands</summary>
+  <p><b>Info:</b> time, date, battery, my location, weather, news</p>
+  <p><b>Tasks:</b> add task …, list tasks, clear tasks, note …, show notes, timer 5 minutes, timer 10 seconds</p>
+  <p><b>Internet:</b> search …, open YouTube, open WhatsApp, play song …, directions …, translate …, call 9876543210</p>
+  <p><b>Maths and fun:</b> calculate 12 times 8, flip a coin, roll a dice, random number, joke, shayari, quote, fact</p>
+  <p><b>About Zubiya:</b> your name, your gender, birthday, your age, how are you, salam</p>
+  <p><b>Settings:</b> dark mode, light mode, full screen, stop, mute, unmute, repeat, clear chat, home screen, help</p></details>
+</section>
+<div class="side">
+  <section><h2>Tasks</h2><ul id="tasks"></ul></section>
+  <section><h2>Notes</h2><ul id="notes"></ul></section>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const MIC="Microphone permission is blocked. Tap the lock or site-settings icon in your browser address bar, set Microphone to Allow, then reload. In a preview, open the page link in a new browser tab.";
+/* Z logo, home screen icon aur app name */
+function icon(n){const c=document.createElement("canvas");c.width=c.height=n;const x=c.getContext("2d");
+  x.fillStyle="#06121d";x.fillRect(0,0,n,n);x.strokeStyle="#3cc8ff";x.lineWidth=n*.035;x.beginPath();x.arc(n/2,n/2,n*.38,0,7);x.stroke();
+  x.setLineDash([n*.03,n*.04]);x.beginPath();x.arc(n/2,n/2,n*.44,0,7);x.stroke();x.setLineDash([]);
+  x.fillStyle="#d6efff";x.font="700 "+n*.5+"px system-ui,sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText("Z",n/2,n*.54);return c.toDataURL("image/png")}
+let dp=null;
+try{const a=icon(180),b=icon(192),c=icon(512);
+  const L=(rel,href,sz)=>{const e=document.createElement("link");e.rel=rel;e.href=href;if(sz)e.sizes=sz;document.head.append(e)};
+  document.querySelectorAll('link[rel~="icon"]').forEach(e=>e.remove());L("icon",b);L("apple-touch-icon",a,"180x180");
+  const mf={name:"Zubiya",short_name:"Zubiya",display:"standalone",start_url:location.href,background_color:"#06121d",theme_color:"#06121d",icons:[{src:b,sizes:"192x192",type:"image/png"},{src:c,sizes:"512x512",type:"image/png"}]};
+  L("manifest",URL.createObjectURL(new Blob([JSON.stringify(mf)],{type:"application/manifest+json"})));$("logo").src=b}catch(e){}
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;$("inst").hidden=false});
+$("inst").onclick=()=>{if(dp){dp.prompt();dp=null;$("inst").hidden=true}};
+let S={tasks:[],notes:[]};
+try{const r=localStorage.getItem("jarvis");if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem("jarvis",JSON.stringify(S))}catch(e){}};
+function drawList(k){const ul=$(k);ul.innerHTML="";
+  if(!S[k].length){ul.innerHTML='<li class="empty">Nothing here yet. Say “Jarvis, add '+(k==="tasks"?"task":"note")+' …”</li>';return}
+  S[k].forEach((t,i)=>{const li=document.createElement("li");const s=document.createElement("span");s.textContent=t;
+    const b=document.createElement("button");b.textContent="×";b.setAttribute("aria-label","Remove");b.onclick=()=>{S[k].splice(i,1);save();drawList(k)};
+    li.append(s,b);ul.append(li)})}
+const draw=()=>{drawList("tasks");drawList("notes")};
+/* Awaaz: Hinglish, ladki ki awaaz */
+let voice=null,speaking=false,mute=false,last="";
+function pick(){if(!window.speechSynthesis)return;const v=speechSynthesis.getVoices(),f=/veena|heera|neerja|swara|lekha|kalpana|female|google/i,
+  en=v.filter(x=>/^en[-_]IN/i.test(x.lang)),hi=v.filter(x=>/^hi/i.test(x.lang));
+  voice=en.find(x=>f.test(x.name))||en[0]||hi.find(x=>f.test(x.name))||hi[0]||null}
+if(window.speechSynthesis){pick();speechSynthesis.onvoiceschanged=pick}
+function bubble(t,c){const d=document.createElement("div");d.className="m "+c;d.textContent=t;$("log").append(d);$("log").scrollTop=1e9;return d}
+function say(t,sp=true){last=t;bubble(t,"j");
+  if(sp&&!mute&&window.speechSynthesis){try{const u=new SpeechSynthesisUtterance(t);u.lang=voice?voice.lang:"en-IN";if(voice)u.voice=voice;u.pitch=1.15;u.rate=.95;
+    u.onstart=()=>speaking=true;u.onend=u.onerror=()=>setTimeout(()=>speaking=false,600);speechSynthesis.speak(u)}catch(e){}}}
+function link(u,label){const d=bubble("","j");const a=document.createElement("a");a.href=u;a.target="_blank";a.rel="noopener";a.textContent="Open "+label;d.append(a);try{window.open(u,"_blank","noopener")}catch(e){}}
+function tick(){const n=new Date();$("clk").textContent=n.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"});
+  $("dt").textContent=n.toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}
+setInterval(tick,1000);tick();
+/* Salam: kuch ghante baad pehli baar shuru hone par */
+let lastSeen=0;try{lastSeen=+localStorage.getItem("zub_seen")||0}catch(e){}
+function salam(){const old=lastSeen;lastSeen=Date.now();try{localStorage.setItem("zub_seen",lastSeen)}catch(e){}
+  if(Date.now()-old>4*3600e3){say("Assalamualaikum! Main Zubiya hoon. Bataiye, main aapki kya madad kar sakti hoon?");return true}return false}
+const JOKES=["Teacher ne poocha: sabse tez kya chalta hai? Student bola: result madam, aate hi poore mohalle ko pata chal jaata hai.","Doctor ne kaha: aapko aaram ki zaroorat hai. Mareez ne phone dekhkar kaha: theek hai, pehle ye reel khatam kar loon."];
+const SHAYARI=["Hauslon ki udaan abhi baaki hai, manzil ka aasmaan abhi baaki hai.","Chhoti-chhoti koshishon se bade sapne sach hote hain."];
+const QUOTES=["Mehnat ka phal der se sahi, par meetha zaroor milta hai.","Har din ek nayi shuruaat hai.","Chhote kadam bhi manzil tak pahuncha dete hain."];
+const FACTS=["Shahad kabhi kharab nahin hota.","Octopus ke teen dil hote hain.","Suraj ki roshni ko dharti tak pahunchne mein lagbhag aath minute lagte hain."];
+const SITES=[[["यूट्यूब","youtube"],"https://www.youtube.com"],[["गूगल","google"],"https://www.google.com"],[["व्हाट्सएप","व्हाट्सऐप","whatsapp"],"https://web.whatsapp.com"],[["जीमेल","gmail"],"https://mail.google.com"],[["मैप","maps"],"https://maps.google.com"],[["इंस्टाग्राम","instagram"],"https://www.instagram.com"],[["फेसबुक","facebook"],"https://www.facebook.com"],[["ट्विटर","twitter"],"https://x.com"],[["गिटहब","github"],"https://github.com"],[["स्पॉटिफाई","spotify"],"https://open.spotify.com"],[["अमेज़न","अमेजन","amazon"],"https://www.amazon.in"],[["फ्लिपकार्ट","flipkart"],"https://www.flipkart.com"],[["नेटफ्लिक्स","netflix"],"https://www.netflix.com"]];
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const WAKE=/जार्विस|जारविस|जर्विस|जार्विश|जारविश|जर्विश|jarvis|jarvish/i;
+function run(raw){
+  let q=raw.trim();if(!q)return;bubble(q,"u");salam();
+  let l=q.toLowerCase().replace(/[०-९]/g,c=>"०१२३४५६७८९".indexOf(c)).replace(WAKE,"").replace(/^[\s,।.]+/,"");
+  const h=(...k)=>k.some(x=>l.includes(x));
+  const after=keys=>{let b=-1,n=0;for(const k of keys){const i=l.lastIndexOf(k);if(i>b){b=i;n=k.length}}
+    const re=/^[\s:,।]*(में|को|जोड़ो|जोड़ें|जोड़ दो|जोड़|add|jodo|karo|करो|कि|ki|that|लिखो|likho|mein|ko|है|के लिए|ke liye|पर|par)[\s:,।]*/;
+    let a=l.slice(b+n).trim(),p;do{p=a;a=a.replace(re,"")}while(a!==p);if(a)return a;
+    return l.slice(0,b).replace(/(जोड़ो|जोड़ें|जोड़ दो|add|jodo|में|mein|को|ko|लिखो|likho|मेरा|मेरी|mera|meri|एक|ek|नया|naya)/g,"").trim()};
+  let m;
+  if(h("चुप","chup","stop","रुको","ruko","शांत")){try{speechSynthesis.cancel()}catch(e){}return}
+  if(h("सलाम","salam","walaikum","वालेकुम","अलैकुम"))return say("Walaikum assalam! Aap kaise hain? Main aapki kya madad kar sakti hoon?");
+  if(h("तुम्हारा नाम","आपका नाम","तेरा नाम","tumhara naam","aapka naam","tera naam","your name","who are you","तुम कौन","आप कौन","tum kaun","aap kaun","नाम क्या","naam kya"))return say("Mera naam Zubiya hai. Main aapki personal assistant hoon.");
+  if(h("लड़की हो","लड़का हो","लिंग","ladki ho","ladka ho","gender","girl or boy"))return say("Main ek ladki hoon. Mera gender female hai.");
+  if(h("जन्म","janm","born","birthday","बर्थडे","कब पैदा","kab paida"))return say("Mera janm 23 March 2010 ko hua tha.");
+  if(h("उम्र","umar","umr","कितने साल","kitne saal","your age","how old")){const n=new Date();let a=n.getFullYear()-2010;if(n<new Date(n.getFullYear(),2,23))a--;return say("Meri umar "+a+" saal hai.")}
+  if(h("कैसी हो","कैसे हो","kaisi ho","kaise ho","how are you","क्या हाल","kya haal"))return say("Main bilkul theek hoon, shukriya. Aap kaise hain?");
+  if(h("धन्यवाद","शुक्रिया","shukriya","dhanyavaad","dhanyawad","thank"))return say("Aapka swagat hai.");
+  if(h("अलविदा","alvida","khuda hafiz","खुदा हाफिज","bye","गुड नाइट","good night"))return say("Khuda hafiz! Apna khayal rakhiyega.");
+  if(h("होम स्क्रीन","home screen","install","इंस्टॉल"))return say("Home screen par add karne ke liye browser ke menu mein “Add to Home screen” dabaiye. Android Chrome mein upar wala button bhi aata hai. Z logo aur Zubiya naam apne aap lag jayega.");
+  if(h("मदद","madad","help","क्या कर सकती","kya kar sakti","क्या-क्या","kya-kya","कमांड","commands"))return say("Main samay, tareekh, timer, kaam aur notes, ganana, gaana, mausam, khabar, rasta, anuvad, call, sites kholna, chutkule, shayari, battery, location aur theme badalna jaise kaam kar sakti hoon. Har command se pehle Jarvis bolo.");
+  if(/^(hi|hello|hey)\b/.test(l)||h("नमस्ते","नमस्कार","namaste","हेलो","हाय")||l==="")return say("Namaste! Main Zubiya hoon. Bataiye, main aapki kya madad karun?");
+  if(h("बैटरी","battery")){if(navigator.getBattery)navigator.getBattery().then(b=>say("Battery "+Math.round(b.level*100)+" percent hai"+(b.charging?" aur charge ho rahi hai.":".")));else say("Yeh browser battery ki jaankari nahin deta.");return}
+  if(m=l.match(/(\d+)\s*(सेकंड|सेकेंड|second|sec|मिनट|मिनिट|minute|min|घंटे|घंटा|ghante|ghanta|hour)/)){if(h("टाइमर","timer","रिमाइंडर","reminder","याद दिला","yaad dila","अलार्म","alarm","baad","बाद")){
+    const n=+m[1],u=m[2],k=/से|sec/.test(u)?0:/घं|gh|hour/.test(u)?2:1,ms=n*[1,60,3600][k]*1000,nm=n+" "+["second","minute","ghante"][k];
+    setTimeout(()=>say("Aapka "+nm+" ka timer poora ho gaya hai."),ms);return say(nm+" ka timer laga diya hai.")}}
+  if(h("समय","samay","टाइम","time","कितने बजे","kitne baje","बजा है")){const d=new Date(),H=d.getHours(),hh=H%12||12,p=H<5?"raat":H<12?"subah":H<16?"dopahar":H<19?"shaam":"raat";return say("Abhi "+p+" ke "+hh+" bajkar "+d.getMinutes()+" minute hue hain.")}
+  if(h("तारीख","tareekh","tarikh","तिथि","आज कौन सा दिन","kaun sa din","आज का दिन","what date","date"))return say("Aaj "+new Date().toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+" hai.");
+  if(h("मेरी लोकेशन","meri location","my location","location","मैं कहाँ हूँ","main kahan","where am i","लोकेशन")){if(!navigator.geolocation)return say("Yeh browser location nahin bata sakta.");
+    navigator.geolocation.getCurrentPosition(p=>{say("Aapki location mil gayi hai.");link("https://www.google.com/maps?q="+p.coords.latitude+","+p.coords.longitude,"Map")},()=>say("Location ki permission nahin mili. Browser settings mein permission dijiye."));return}
+  const clr=h("साफ","saaf","हटाओ","hatao","delete","clear","मिटा","mita"),lst=h("सूची","लिस्ट","list","suchi","दिखाओ","dikhao","क्या क्या","kya kya","show","पढ़ो","padho","सुनाओ","sunao","कितने","kitne");
+  if(h("चैट साफ","chat saaf","clear chat")){$("log").innerHTML="";return}
+  for(const[k,keys,nm]of[["tasks",["टास्क","task","कार्य","काम","kaam","टू डू","todo"],"kaam"],["notes",["नोट","note"],"notes"]]){if(!h(...keys))continue;
+    if(clr){S[k]=[];save();draw();return say(nm+" ki list saaf kar di hai.")}
+    const c=lst?"":after(keys);
+    if(c){S[k].push(c);save();draw();return say(nm+" jod diya hai: "+c+".")}
+    return say(S[k].length?"Aapke paas "+S[k].length+" "+nm+" hain: "+S[k].join(", ")+".":"Aapki "+nm+" ki list khali hai.")}
+  if(h("डार्क","dark")){document.documentElement.dataset.theme="dark";return say("Dark mode chalu kar diya hai.")}
+  if(h("लाइट मोड","लाइट थीम","light mode")){document.documentElement.dataset.theme="light";return say("Light mode chalu kar diya hai.")}
+  if(h("फुल स्क्रीन","fullscreen","full screen")){try{document.documentElement.requestFullscreen();return say("Full screen kar diya hai.")}catch(e){return say("Yeh browser full screen nahin karne deta.")}}
+  if(h("आवाज़ बंद","आवाज बंद","awaaz band","awaz band","म्यूट","mute")){mute=true;return say("Awaaz band kar di hai. Ab main sirf likhkar jawab dungi.",false)}
+  if(h("आवाज़ चालू","आवाज चालू","awaaz chalu","awaz chalu","unmute")){mute=false;return say("Awaaz chalu kar di hai.")}
+  if(h("दोहराओ","dohrao","repeat","फिर से बोलो","phir se bolo"))return say(last||"Maine abhi kuch kaha hi nahin hai.");
+  if(m=l.match(/\d{6,}/)){if(h("कॉल","call","फोन","phone")){link("tel:"+m[0],"Call");return say(m[0]+" par call laga rahi hoon.")}}
+  if(h("अनुवाद","anuvad","translate")){const t=after(["अनुवाद","anuvad","translate"]);link("https://translate.google.com/?sl=auto&tl=en&op=translate&text="+encodeURIComponent(t),"Translate");return say("Anuvad khol rahi hoon.")}
+  if(h("मौसम","mausam","weather","बारिश","barish","तापमान","temperature")){link("https://www.google.com/search?q="+encodeURIComponent(l.replace(/(का|की|बताओ|क्या|है|ka|ki|batao|kya|hai)/g,"").trim()||"weather"),"Weather");return say("Mausam ki jaankari khol rahi hoon.")}
+  if(h("समाचार","न्यूज़","न्यूज","news","खबर","khabar"))
+    {link("https://news.google.com/?hl=hi&gl=IN","News");return say("Taza khabrein khol rahi hoon.")}
+  const pk=["गाना","गाने","gaana","gana","song","play","बजाओ","bajao","चलाओ","chalao","संगीत","sangeet","music"];
+  if(h(...pk)){const t=after(pk);link("https://www.youtube.com/results?search_query="+encodeURIComponent(t||"hindi songs"),"Songs");return say("YouTube par "+(t||"gaane")+" khol rahi hoon.")}
+  if(h("रास्ता","rasta","directions","navigate","नेविगेट","नज़दीक","najdeek","nazdeek","आसपास","aaspaas","near me")){const t=after(["रास्ता","rasta","directions","navigate","नेविगेट"])||l;link("https://www.google.com/maps/search/"+encodeURIComponent(t),"Map");return say("Map khol rahi hoon.")}
+  if(h("खोलो","खोलिए","खोल दो","खोलें","kholo","kholiye","open","चालू करो","launch","लॉन्च")){for(const[names,u]of SITES)if(names.some(n=>l.includes(n))){link(u,names[names.length-1]);return say(names[names.length-1]+" khol rahi hoon.")}return say("Mujhe yeh site nahin pata. Aap “khojo” kehkar internet par dhoondh sakte hain.")}
+  const sk=["खोजो","खोज","khojo","khoj","सर्च","search","ढूंढो","ढूँढो","ढूंढ","ढूँढ","dhoondh"];
+  if(h(...sk)){const t=after(sk);link("https://www.google.com/search?q="+encodeURIComponent(t||l),"Search");return say("Google par “"+(t||l)+"” khoj rahi hoon.")}
+  if(h("सिक्का","sikka","coin","टॉस","toss"))return say("Sikka uchhala: "+rnd(["Head","Tail"])+" aaya.");
+  if(h("पासा","paasa","dice","लूडो","ludo"))return say("Paase par "+(1+Math.floor(Math.random()*6))+" aaya.");
+  if(h("रैंडम","random","कोई नंबर"))return say("Aapka random number hai "+(1+Math.floor(Math.random()*100))+".");
+  if(h("चुटकुला","chutkula","chutkule","joke","हंसाओ","हँसाओ","hasao"))return say(rnd(JOKES));
+  if(h("शायरी","shayari"))return say(rnd(SHAYARI));
+  if(h("सुविचार","suvichar","quote","प्रेरणा","prerna","motivat"))return say(rnd(QUOTES));
+  if(h("तथ्य","fact"))return say(rnd(FACTS));
+  let e=l.replace(/प्लस|जोड़ो|जोड़|plus|jodo|jod/g,"+").replace(/माइनस|घटाओ|घटा|minus|ghata/g,"-").replace(/गुणा|गुना|guna|gunaa|times|into|multiplied by/g,"*").replace(/भाग|bhaag|divided by|by/g,"/").replace(/(\d)\s*x\s*(\d)/g,"$1*$2").replace(/[^\d+\-*/().%\s]/g,"").trim();
+  if(/\d/.test(e)&&/[+\-*/%]/.test(e)&&/^[\d+\-*/().%\s]+$/.test(e)){try{const v=Function('"use strict";return ('+e+')')();return say("Jawab "+(+v.toFixed(6))+" hai.")}catch(x){return say("Main yeh ganana nahin kar paayi. Saral sawal poochiye, jaise 12 guna 8.")}}
+  link("https://www.google.com/search?q="+encodeURIComponent(l),"Search");say("Iska seedha jawab mere paas nahin hai, isliye Google par khoj rahi hoon.");
+}
+$("go").onclick=()=>{run($("in").value);$("in").value=""};
+$("in").addEventListener("keydown",e=>{if(e.key==="Enter")$("go").click()});
+/* Hamesha sunna aur jagane wala shabd */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null,on=false,armed=0,lock=null;
+function ui(){$("orb").classList.toggle("on",on);$("orbt").textContent=on?"Listening":"Start listening";$("st").textContent=on?"Say “Jarvis”, she is listening":"Say “Jarvis” to wake her"}
+function heard(t){const m=t.match(WAKE);
+  if(m){const a=t.slice(m.index+m[0].length).replace(/^[\s,।.]+/,"");if(a)run(a);else{armed=Date.now()+12000;if(!salam())say("Ji, boliye.")}}
+  else if(Date.now()<armed){armed=0;run(t)}}
+function start(){rec=new SR();rec.lang="hi-IN";rec.continuous=true;rec.interimResults=false;
+  rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal&&!speaking)heard(e.results[i][0].transcript)};
+  rec.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed"){on=false;ui();say(MIC+" [Error: "+e.error+"]",false)}};
+  rec.onend=()=>{if(on)setTimeout(()=>{try{rec.start()}catch(x){}},300);else ui()};
+  try{rec.start()}catch(x){}}
+async function keepAwake(){try{if(navigator.wakeLock)lock=await navigator.wakeLock.request("screen")}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(on&&document.visibilityState==="visible")keepAwake()});
+window.onNativeHeard=t=>{if(!speaking)heard(t)};
+window.onNativeError=m=>{on=false;ui();say(m,false)};
+$("orb").onclick=async()=>{
+  if(window.AndroidBridge){if(on){on=false;AndroidBridge.stopListening();ui();return}on=true;ui();AndroidBridge.startListening();if(!salam())say("Main sun rahi hoon. Jarvis bolo.");return}
+  if(!SR)return say("Voice input is not supported in this browser. Open it in Chrome or Safari, or type a command.",false);
+  if(on){on=false;try{rec.stop()}catch(e){}try{lock&&lock.release()}catch(e){}ui();return}
+  try{if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){const s=await navigator.mediaDevices.getUserMedia({audio:true});s.getTracks().forEach(t=>t.stop())}}catch(e){return say(MIC+" [Error: "+(e&&e.name)+"]",false)}
+  on=true;ui();start();keepAwake();if(!salam())say("Main sun rahi hoon. Jarvis bolo.")};
+draw();say("Hi, I’m Zubiya. Tap the circle once, then say “Jarvis” any time.",false);
+</script>
+</body>
+</html>
